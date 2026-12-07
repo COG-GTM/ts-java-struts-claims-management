@@ -5,7 +5,10 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.Test;
@@ -85,9 +88,12 @@ public class ClaimDAOTest {
     @Test
     public void searchAppliesOptionalStatusFilter() throws Exception {
         List claims = dao.search("claim 11", "DENIED");
+        Set ids = new HashSet();
+        for (int i = 0; i < claims.size(); i++) {
+            ids.add(new Integer(((Claim) claims.get(i)).getClaimId()));
+        }
         assertEquals(2, claims.size());
-        assertEquals(114, ((Claim) claims.get(0)).getClaimId());
-        assertEquals(119, ((Claim) claims.get(1)).getClaimId());
+        assertEquals(new HashSet(Arrays.asList(new Integer[] { new Integer(114), new Integer(119) })), ids);
     }
 
     @Test
@@ -123,6 +129,7 @@ public class ClaimDAOTest {
             dao.delete(1);
             fail("expected foreign key violation");
         } catch (SQLException expected) {
+            assertTrue(expected.getSQLState(), expected.getSQLState().startsWith("23"));
             assertEquals(120, dao.count());
         }
     }
