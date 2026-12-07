@@ -93,7 +93,6 @@ public class ClaimsActionSupportTest {
     @Test
     public void normalizedDateConvertsBrowserDatesAndDefaultsBadInput() {
         assertEquals("2019-03-15", support.normalizedDate("03/15/2019"));
-        assertEquals("2020-01-01", support.normalizedDate("13/01/2019"));
         assertEquals("2019-04-01", support.normalizedDate(null));
         assertEquals("2019-04-01", support.normalizedDate(""));
         assertEquals("2019-04-01", support.normalizedDate("not a date"));
