@@ -1,6 +1,10 @@
 package com.northstar.claims.web;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.FilterConfig;
@@ -20,6 +24,9 @@ public class AuthFilter implements Filter {
 
     private static final Log log = LogFactory.getLog(AuthFilter.class);
 
+    private static final Set<String> PUBLIC_PATHS = Collections.unmodifiableSet(
+            new HashSet<String>(Arrays.asList("/login.do")));
+
     public void init(FilterConfig config) throws ServletException {
         log.info("Claims authentication filter initialized");
     }
@@ -32,21 +39,16 @@ public class AuthFilter implements Filter {
             FilterChain chain) throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
-        String uri = httpRequest.getRequestURI();
+        String pathInfo = httpRequest.getPathInfo();
+        String path = httpRequest.getServletPath()
+                + (pathInfo == null ? "" : pathInfo);
         HttpSession session = httpRequest.getSession();
-        if (isPublic(uri) || session.getAttribute("user") != null) {
+        if (PUBLIC_PATHS.contains(path)
+                || session.getAttribute("user") != null) {
             chain.doFilter(request, response);
             return;
         }
-        log.debug("Redirecting unauthenticated request for " + uri);
+        log.debug("Redirecting unauthenticated request for " + path);
         httpResponse.sendRedirect(httpRequest.getContextPath() + "/login.do");
-    }
-
-    private boolean isPublic(String uri) {
-        return uri.endsWith("login.do")
-                || uri.endsWith("index.jsp")
-                || uri.endsWith(".css")
-                || uri.endsWith(".gif")
-                || uri.endsWith(".jpg");
     }
 }
