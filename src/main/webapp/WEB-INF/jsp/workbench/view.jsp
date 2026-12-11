@@ -29,8 +29,8 @@
 <tr>
 <th><bean:message key="claim.note"/></th><td><ns:field name="noteText" value="${noteText}" type="text"/></td></tr>
 </table>
-<p><a href="assign.do"><bean:message key="workbench.assign"/></a> | <a href="reserve.do"><bean:message key="workbench.reserve"/></a></p>
-<p><a href="status.do?status=INVESTIGATING"><bean:message key="workbench.investigate"/></a> | <a href="note.do"><bean:message
+<p><a href="assign.do?claimId=${claimId}"><bean:message key="workbench.assign"/></a> | <a href="reserve.do?claimId=${claimId}"><bean:message key="workbench.reserve"/></a></p>
+<p><a href="status.do?status=INVESTIGATING&amp;claimId=${claimId}"><bean:message key="workbench.investigate"/></a> | <a href="note.do?claimId=${claimId}"><bean:message
 key="workbench.note"/></a></p>
 <p><a href="notes.do?claimId=${claimId}"><bean:message key="workbench.notesHistory"/></a> |
 <a href="reserveHistory.do?claimId=${claimId}"><bean:message key="workbench.reserveHistory"/></a> |
