@@ -48,7 +48,8 @@ public class AuthFilter implements Filter {
             chain.doFilter(request, response);
             return;
         }
-        log.debug("Redirecting unauthenticated request for " + path);
+        log.debug("Redirecting unauthenticated request for "
+                + httpRequest.getRequestURI());
         httpResponse.sendRedirect(httpRequest.getContextPath() + "/login.do");
     }
 }
