@@ -16,6 +16,9 @@ public class WorkbenchStatusHistoryAction extends ClaimsActionSupport {
             throws Exception {
         int id = integer(request.getParameter("claimId"), 119);
         Claim claim = new ClaimDAO().findById(id);
+        if (!authorizeClaim(request, response, claim)) {
+            return mapping.findForward("denied");
+        }
         putClaimSummary(request, claim);
         request.setAttribute("statusHistory", new java.util.ArrayList());
         request.setAttribute("screenName", "detail");

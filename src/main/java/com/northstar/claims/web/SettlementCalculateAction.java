@@ -22,6 +22,9 @@ public class SettlementCalculateAction extends ClaimsActionSupport {
             throws Exception {
         int claimId = integer(request.getParameter("claimId"), 119);
         Claim claim = findClaim(claimId);
+        if (!authorizeClaim(request, response, claim)) {
+            return mapping.findForward("denied");
+        }
         double limit = 10000;
         if (claim != null) {
             Policy policy = new PolicyDAO().findById(claim.getPolicyId());

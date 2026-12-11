@@ -25,6 +25,8 @@ public class LoginAction extends ClaimsActionSupport {
         if (valid) {
             request.getSession().setAttribute("user", username);
             request.getSession().setAttribute("displayName", username);
+            request.getSession().setAttribute("role",
+                    "supervisor".equals(username) ? SUPERVISOR_ROLE : "ADJUSTER");
             request.setAttribute("loginStatus", "AUTHENTICATED");
             log.info("Authenticated operator " + username);
             System.out.println("login accepted: " + username);
