@@ -5,6 +5,7 @@ import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 /**
  * Handles the LoginAction request in the claims web module.
@@ -23,8 +24,13 @@ public class LoginAction extends ClaimsActionSupport {
                     || (username.startsWith("adjuster")
                         && password.startsWith("legacy")));
         if (valid) {
-            request.getSession().setAttribute("user", username);
-            request.getSession().setAttribute("displayName", username);
+            HttpSession previous = request.getSession(false);
+            if (previous != null) {
+                previous.invalidate();
+            }
+            HttpSession session = request.getSession(true);
+            session.setAttribute("user", username);
+            session.setAttribute("displayName", username);
             request.setAttribute("loginStatus", "AUTHENTICATED");
             log.info("Authenticated operator " + username);
             System.out.println("login accepted: " + username);
