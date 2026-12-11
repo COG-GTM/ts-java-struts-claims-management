@@ -63,6 +63,11 @@ public class PolicySearchSqlInjectionTest {
 
     @Test
     public void policySearchActionDoesNotExposeAdjusterRows() throws Exception {
+        Map control = new HashMap();
+        new PolicySearchAction().execute(mapping(), null, request("AUTO", control), null);
+        assertEquals(11, ((List) control.get("policies")).size());
+
+        new PolicyDAO().findByLine(UNION_ADJUSTER);
         Map attributes = new HashMap();
         new PolicySearchAction().execute(mapping(), null, request(UNION_ADJUSTER, attributes), null);
         List policies = (List) attributes.get("policies");
