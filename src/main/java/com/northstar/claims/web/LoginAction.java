@@ -5,6 +5,8 @@ import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import com.northstar.claims.dao.AdjusterDAO;
+import com.northstar.claims.model.Adjuster;
 
 /**
  * Handles the LoginAction request in the claims web module.
@@ -17,12 +19,10 @@ public class LoginAction extends ClaimsActionSupport {
             throws Exception {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
-        boolean valid = username != null && password != null
-                && (("supervisor".equals(username)
-                        && "supervisor".equals(password))
-                    || (username.startsWith("adjuster")
-                        && password.startsWith("legacy")));
-        if (valid) {
+        Adjuster operator = username == null || password == null
+                ? null : new AdjusterDAO().authenticate(username, password);
+        if (operator != null) {
+            username = operator.getUsername();
             request.getSession().setAttribute("user", username);
             request.getSession().setAttribute("displayName", username);
             request.setAttribute("loginStatus", "AUTHENTICATED");
