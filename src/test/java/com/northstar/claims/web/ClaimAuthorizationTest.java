@@ -115,7 +115,7 @@ public class ClaimAuthorizationTest {
                 "payeeName", "Claimant 3", "amount", "100", "paymentMethod", "CHECK");
         assertEquals("error", get.forward);
         assertEquals(HttpServletResponse.SC_METHOD_NOT_ALLOWED, get.status);
-        String[] amounts = { "0", "-50", "abc", "", "NaN", "Infinity", "1e12", "503.01" };
+        String[] amounts = { "0", "-50", "abc", "", "NaN", "Infinity", "1e12", "503.01", "0.004" };
         for (int i = 0; i < amounts.length; i++) {
             assertRejected(call(new PaymentIssueAction(), owner, "POST", "claimId", "3",
                     "payeeName", "Claimant 3", "amount", amounts[i], "paymentMethod", "CHECK"));
@@ -137,6 +137,9 @@ public class ClaimAuthorizationTest {
         assertRejected(call(new PaymentIssueAction(), supervisor, "POST", "claimId", "3",
                 "payeeName", "Claimant 3", "amount", "3.01", "paymentMethod", "CHECK"));
         assertEquals(before + 1, new PaymentDAO().count());
+        assertEquals("payment", call(new PaymentIssueAction(), owner, "POST", "claimId", "3",
+                "payeeName", "Claimant 3", "amount", "3.004", "paymentMethod", "CHECK").forward);
+        assertEquals(503.0, new PaymentDAO().totalIssued(3) - 500.0, 0.0);
     }
 
     @Test

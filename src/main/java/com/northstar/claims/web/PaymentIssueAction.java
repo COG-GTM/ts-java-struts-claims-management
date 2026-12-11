@@ -37,7 +37,8 @@ public class PaymentIssueAction extends ClaimsActionSupport {
         }
         String payeeName = request.getParameter("payeeName");
         String method = request.getParameter("paymentMethod");
-        double amount = decimal(request.getParameter("amount"), -1);
+        double amount = Math.round(
+                decimal(request.getParameter("amount"), -1) * 100) / 100.0;
         Payment payment = new Payment();
         synchronized (ISSUE_LOCK) {
             Settlement settlement = new SettlementDAO().findByClaim(claimId);
