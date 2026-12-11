@@ -3,6 +3,7 @@ package com.northstar.claims.web;
 import java.util.ArrayList;
 import java.util.List;
 import com.northstar.claims.dao.ClaimDAO;
+import com.northstar.claims.model.Claim;
 import org.apache.struts.action.ActionForward;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionMapping;
@@ -18,9 +19,14 @@ public class WorkbenchListAction extends ClaimsActionSupport {
     public ActionForward execute(ActionMapping mapping, ActionForm form,
             HttpServletRequest request, HttpServletResponse response)
             throws Exception {
-        List claims;
+        List claims = new ArrayList();
         try {
-            claims = new ClaimDAO().findByStatus("OPEN");
+            List open = new ClaimDAO().findByStatus("OPEN");
+            for (int i = 0; i < open.size(); i++) {
+                if (canAccessClaim(request, (Claim) open.get(i))) {
+                    claims.add(open.get(i));
+                }
+            }
         } catch (Exception failure) {
             claims = new ArrayList();
             log.warn("Open claim workbench failed", failure);

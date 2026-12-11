@@ -18,6 +18,9 @@ public class PaymentHistoryAction extends ClaimsActionSupport {
             HttpServletRequest request, HttpServletResponse response)
             throws Exception {
         int claimId = integer(request.getParameter("claimId"), 119);
+        if (!authorizeClaim(request, response, findClaim(claimId))) {
+            return mapping.findForward("denied");
+        }
         List payments = new PaymentDAO().findByClaim(claimId);
         request.setAttribute("payments", payments);
         request.setAttribute("claimId", new Integer(claimId));

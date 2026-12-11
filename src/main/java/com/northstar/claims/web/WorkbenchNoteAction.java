@@ -21,7 +21,11 @@ public class WorkbenchNoteAction extends ClaimsActionSupport {
         if (note == null || note.length() == 0) {
             note = "Review completed";
         }
-        request.setAttribute("claim", findClaim(claimId));
+        Claim claim = findClaim(claimId);
+        if (!authorizeClaim(request, response, claim)) {
+            return mapping.findForward("denied");
+        }
+        request.setAttribute("claim", claim);
         request.setAttribute("noteText", note);
         request.setAttribute("claimId", new Integer(claimId));
         request.setAttribute("screenName", "detail");

@@ -13,11 +13,15 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.struts.action.Action;
 import com.northstar.claims.model.Claim;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * Supplies only the small pieces of plumbing shared by screen actions.
  */
 public abstract class ClaimsActionSupport extends Action {
+
+    protected static final String SUPERVISOR_ROLE = "SUPERVISOR";
 
     protected final Log log = LogFactory.getLog(getClass());
 
@@ -97,6 +101,35 @@ public abstract class ClaimsActionSupport extends Action {
             log.warn("Claim lookup failed for " + claimId, failure);
             return null;
         }
+    }
+
+    /**
+     * Supervisors may act on every claim; adjusters only on claims assigned
+     * to them.
+     */
+    protected boolean canAccessClaim(HttpServletRequest request, Claim claim) {
+        if (SUPERVISOR_ROLE.equals(request.getSession().getAttribute("role"))) {
+            return true;
+        }
+        return claim != null
+                && currentOperator(request).equals(claim.getAssignedAdjuster());
+    }
+
+    /**
+     * Gate for every claim-id-driven action: callers forward to "denied"
+     * without reading or changing the claim when this returns false.
+     */
+    protected boolean authorizeClaim(HttpServletRequest request,
+            HttpServletResponse response, Claim claim) {
+        if (canAccessClaim(request, claim)) {
+            return true;
+        }
+        log.warn("Denied claim access for operator " + currentOperator(request)
+                + " to claim " + (claim == null ? "unknown"
+                        : String.valueOf(claim.getClaimId())));
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        request.setAttribute("message", "errors.claim.denied");
+        return false;
     }
 
     protected String selectString(String sql, int id) {

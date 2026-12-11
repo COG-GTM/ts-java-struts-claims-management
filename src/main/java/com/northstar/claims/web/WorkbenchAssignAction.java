@@ -21,8 +21,11 @@ public class WorkbenchAssignAction extends ClaimsActionSupport {
         if (adjuster == null || adjuster.length() == 0) {
             adjuster = "adjuster2";
         }
-        update("update CLAIM set assigned_adjuster = '" + adjuster
-                + "' where claim_id = " + claimId);
+        if (!authorizeClaim(request, response, findClaim(claimId))) {
+            return mapping.findForward("denied");
+        }
+        update("update CLAIM set assigned_adjuster = " + quote(adjuster)
+                + " where claim_id = " + claimId);
         Claim claim = findClaim(claimId);
         request.setAttribute("claim", claim);
         request.setAttribute("assignedAdjuster", adjuster);

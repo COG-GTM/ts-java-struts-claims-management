@@ -16,6 +16,9 @@ public class PaymentDetailAction extends ClaimsActionSupport {
             throws Exception {
         int id = integer(request.getParameter("paymentId"), 61);
         Payment payment = new PaymentDAO().findById(id);
+        if (!authorizeClaim(request, response, payment == null ? null : findClaim(payment.getClaimId()))) {
+            return mapping.findForward("denied");
+        }
         request.setAttribute("payment", payment);
         request.setAttribute("claimId", new Integer(payment == null ? 119 : payment.getClaimId()));
         request.setAttribute("screenName", "detail");

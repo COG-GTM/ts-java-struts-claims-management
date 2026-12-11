@@ -18,6 +18,9 @@ public class WorkbenchViewAction extends ClaimsActionSupport {
             throws Exception {
         int claimId = integer(request.getParameter("claimId"), 119);
         Claim claim = findClaim(claimId);
+        if (!authorizeClaim(request, response, claim)) {
+            return mapping.findForward("denied");
+        }
         request.setAttribute("claim", claim);
         if (claim != null) {
             request.setAttribute("claimId", new Integer(claim.getClaimId()));

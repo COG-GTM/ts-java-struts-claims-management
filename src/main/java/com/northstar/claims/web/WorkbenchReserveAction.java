@@ -18,6 +18,9 @@ public class WorkbenchReserveAction extends ClaimsActionSupport {
             throws Exception {
         int claimId = integer(request.getParameter("claimId"), 119);
         double reserve = decimal(request.getParameter("reserveAmount"), 4500);
+        if (!authorizeClaim(request, response, findClaim(claimId))) {
+            return mapping.findForward("denied");
+        }
         update("update CLAIM set reserve_amount = " + reserve
                 + " where claim_id = " + claimId);
         request.setAttribute("claim", findClaim(claimId));

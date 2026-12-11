@@ -21,8 +21,11 @@ public class WorkbenchStatusAction extends ClaimsActionSupport {
         if (status == null || status.length() == 0) {
             status = "INVESTIGATING";
         }
-        update("update CLAIM set status = '" + status
-                + "' where claim_id = " + claimId);
+        if (!authorizeClaim(request, response, findClaim(claimId))) {
+            return mapping.findForward("denied");
+        }
+        update("update CLAIM set status = " + quote(status)
+                + " where claim_id = " + claimId);
         request.setAttribute("claim", findClaim(claimId));
         request.setAttribute("claimStatus", status);
         request.setAttribute("claimId", new Integer(claimId));
